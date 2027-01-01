@@ -92,10 +92,10 @@ body.idle nav{opacity:.25}body.idle{cursor:none}
 <section class="scene" data-k="wear" aria-label="What to wear">
  <div class="txt"><h2>What to wear</h2><ol>
   <li class="good"><b>✓ Shoes are compulsory</b><span>Permitted in Mahatma’s house initially</span></li>
-  <li class="bad"><b>✗ No jeans</b></li>
-  <li class="bad"><b>✗ No tight trousers</b></li>
+  <li class="bad"><b>✗ No jeans</b><span>Too stiff to squat, so your back bends</span></li>
+  <li class="bad"><b>✗ No tight trousers</b><span>Seams can rip when you squat</span></li>
   <li class="good"><b>✓ Loose, comfortable clothes</b></li></ol></div>
- <svg class="art" viewBox="0 0 600 640" role="img" aria-label="Figure shown in shoes, jeans, tight trousers, then loose clothes"><g id="wear"></g></svg>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A box landing on a bare foot and on a shoe, a squat getting stuck in jeans, tight trousers ripping, then easy movement in loose clothes"><g id="wear"></g></svg>
 </section>
 
 <section class="scene" data-k="food" aria-label="Food and water">
@@ -252,7 +252,7 @@ const murti=(x,y)=>`<circle cx="${x}" cy="${y-66}" r="122" fill="url(#halo)"/><g
    <path d="M-40 -70Q-22 -62 -16 -44T8 -16M-16 -44Q-26 -30 -24 -14M-8 -134Q-2 -124 4 -122M22 -76Q12 -66 14 -52" stroke="#a7b0bf" stroke-width="1.8" fill="none" opacity=".8"/></g>`;
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="halo"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffc04d" stop-opacity="0"/></radialGradient><linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient></defs></svg>');
 /* ---------- scene: lift, side view ---------- */
-function sideBody(now,{t,q=0,g=0,b:lb=0,m:mm,lean=0,plinth=1,box=0,backCol=C.hot,glute=C.hot,over,none}){
+function sideBody(now,{t,q=0,g=0,b:lb=0,m:mm,lean=0,plinth=1,box=0,backCol=C.hot,glute=C.hot,over,none,wearing}){
   const L=(a,b)=>a+(b-a)*t,R=Math.PI/180,G=566,ank=[250,G-14];
   const a=L(32,5)*R,b=L(80,7)*R,c=(L(32,2)+lean+(still?0:.5*Math.sin(now/900)))*R;
   const knee=[ank[0]+112*Math.sin(a),ank[1]-112*Math.cos(a)],hip=[knee[0]-112*Math.sin(b),knee[1]-112*Math.cos(b)];
@@ -268,6 +268,7 @@ function sideBody(now,{t,q=0,g=0,b:lb=0,m:mm,lean=0,plinth=1,box=0,backCol=C.hot
   // near body
   o+=limb(hip,knee,ank,31,C.ink)+line(ank,[ank[0]+34,ank[1]+5],21,C.ink);
   o+=line(hip,at(134,0),46,C.ink)+line(sh,nk,20,C.ink)+dot(hd,31,C.ink);
+  if(wearing)o+=wearing({hip,knee,ank,h2,k2,f2,mid:at(58,0)});
   const p=still?1:.85+.15*Math.sin(now/300),n=[Math.cos(b),-Math.sin(b)],off=(q,k)=>[q[0]+n[0]*k,q[1]+n[1]*k];
   o+=glow(off(mix(hip,knee,.25),7),off(mix(hip,knee,.85),7),17,C.hot,q*p);
   o+=glow(at(8,-12),at(-9,-10),25,glute,g*p);
@@ -348,16 +349,43 @@ function relaxed(now){
   return o+`<g transform="translate(${dx} 0) rotate(${lean} 300 ${hy})">${u}</g>`;
 }
 const tick=(x,y,r,o)=>fade(o,dot([x,y],r,C.good)+`<path d="M${x-r*.42} ${y+r*.02}L${x-r*.1} ${y+r*.34}L${x+r*.44} ${y-r*.32}" stroke="#12301a" stroke-width="${r*.22}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+const sideShoe=(f,c='#c8402c')=>`<path d="M${f[0]-17} ${f[1]-17}H${f[0]+13}Q${f[0]+22} ${f[1]-5} ${f[0]+48} ${f[1]+1}V${f[1]+13}H${f[0]-17}Z" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`+line([f[0]-17,f[1]+15],[f[0]+48,f[1]+15],6,'#fff');
+const trousers=(j,w,c,dark)=>limb(j.h2,j.k2,mix(j.k2,j.f2,.86),w-3,dark)+sideShoe(j.f2,'#7e2a1e')+limb(j.hip,j.knee,mix(j.knee,j.ank,.86),w,c)+line(j.hip,mix(j.hip,j.mid,.32),w+9,c)+sideShoe(j.ank);
+// bare foot and shoe side by side: the same box lands on both
+function toes(now){
+  const p=still?1.6:age(now)%4.2,fall=Math.min(1,Math.max(0,(p-.5)/.45))**2,hit=p>.95?sm((p-.95)/.12)*(1-sm((p-3.6)/.4)):0,G=392,show=1-sm((p-3.8)/.3);
+  const lens=(x,good)=>{
+    const col=good?C.good:C.bad,sl=good?sm((p-1)/.5):0,rec=good?0:hit*(still?1:.85+.15*Math.sin(now/45)),id='ft'+(+good);
+    const top=good?G-54:G-34,by=180+(top-29-180)*fall+sl*(G-29-(top-29)),bx=x+52+sl*58,ang=good?sl*90:fall*7;
+    let o=`<defs><clipPath id="${id}"><circle cx="${x}" cy="300" r="138"/></clipPath></defs><circle cx="${x}" cy="300" r="138" fill="#4a1a17"/><g clip-path="url(#${id})"><rect x="${x-140}" y="${G}" width="280" height="60" fill="#2a0e0c"/>`;
+    o+=good?`<path d="M${x-84} 130H${x-30}V${G-66}H${x-84}Z" fill="#d9c7a6"/><path d="M${x-92} ${G-82}H${x-24}Q${x-6} ${G-58} ${x+40} ${G-52}Q${x+84} ${G-46} ${x+86} ${G-14}H${x-92}Z" fill="#c8402c"/><path d="M${x-94} ${G-14}H${x+90}V${G}H${x-94}Z" fill="#fff"/><path d="M${x-18} ${G-62}l-13 15M${x+2} ${G-55}l-11 15M${x+22} ${G-51}l-9 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`
+      :`<path d="M${x-80} 130H${x-34}V${G-62}Q${x-10} ${G-44} ${x+34} ${G-32}Q${x+76} ${G-30} ${x+80} ${G-12}Q${x+80} ${G} ${x+64} ${G}H${x-76}Q${x-92} ${G-14} ${x-80} ${G-54}Z" fill="${C.ink}"/><path d="M${x+62} ${G-27}q8 3 12 9" stroke="#c9a58d" stroke-width="4" fill="none" stroke-linecap="round"/>`+fade(rec,`<path d="M${x+18} ${G-35}Q${x+76} ${G-32} ${x+80} ${G-12}Q${x+80} ${G} ${x+64} ${G}H${x+18}Z" fill="${C.bad}"/>`);
+    o+=fade(show,`<g transform="rotate(${ang} ${bx} ${by})">${crate(bx,by,74,58)}</g>`);
+    if(!good)o+=fade(hit,[[4,-58,-16,-72],[10,-88,-4,-108],[98,-74,113,-88]].map(d=>line([x+d[0],G+d[1]],[x+d[2],G+d[3]],7,'#ffd2c9')).join(''));
+    return o+`</g><circle cx="${x}" cy="300" r="138" fill="none" stroke="${col}" stroke-width="6"/>`+(good?tick(x,438,27,1):cross(x,438,27,1))+txt(x,505,good?'With shoes':'Bare feet',31,col)+txt(x,542,good?'Toes protected':'Toes get hurt',25,C.ink);
+  };
+  return lens(150,false)+lens(450,true);
+}
 function wear(now){
-  let legs='';
-  const L=[-1,1].map(s=>{const h=[300+s*24,HY],f=[300+s*60,FT];return{s,h,f,k:ik(h,f,109,109,-s)}});
-  const pants=(w,c)=>L.map(({h,k,f})=>limb(h,k,[f[0],f[1]-14],w,c)).join('')+`<path d="M268 318H332L336 350H264Z" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/>`;
-  legs+=fade(S.w1,pants(37,'#3d6596')+L.map(({h,k,f,s})=>`<path d="M${h[0]+s*12} ${h[1]}L${k[0]+s*12} ${k[1]}L${f[0]+s*12} ${f[1]-14}" stroke="#e2a64b" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>`).join('')+`<path d="M264 322H336" stroke="#274468" stroke-width="10"/>`);
-  legs+=fade(S.w2,pants(32,'#5b5263')+L.map(({k})=>[-26,-9,9,26].map(d=>line([k[0]-11,k[1]+d-3],[k[0]+11,k[1]+d+3],2.5,C.bad)).join('')).join(''));
-  const loose=fade(S.w3,relaxed(now));
-  const on=Math.max(S.w0,S.w1,S.w2,S.w3),pu=S.w0*(still?1:.6+.4*Math.sin(now/300));
-  const shoes=fade(on,L.map(({f,s})=>dot([f[0]+s*8,f[1]+4],40,C.good,pu*.3)+`<path d="M${f[0]-s*17} ${f[1]-14}H${f[0]+s*13}Q${f[0]+s*20} ${f[1]-2} ${f[0]+s*34} ${f[1]+2}V${f[1]+17}H${f[0]-s*17}Z" fill="#c8402c" stroke="#c8402c" stroke-width="5" stroke-linejoin="round"/>`+line([f[0]-s*17,f[1]+19],[f[0]+s*34,f[1]+19],6,'#fff')).join(''));
-  $('#wear').innerHTML=floor+(S.w3<.93?person():'')+legs+loose+shoes+cross(455,400,38,S.w1+S.w2)+tick(455,400,38,S.w3);
+  const q=still?3:age(now)%5.6,out=sm((q-4.3)/.9);let o='';
+  const reach=k=>[282+114*k,343+128*k],box=crate(396,471,92,70);
+  if(S.w1>.02){ // stiff denim: the knees stop halfway and the back does the rest
+    const k1=sm((q-.4)/.9)*(1-out),k2=sm((q-1.5)/.9)*(1-out),sh=still?0:k1*(1-out)*.012*Math.sin(now/32);
+    o+=fade(S.w1,box+sideBody(now,{t:1-.45*k1+sh,lean:40*k2,m:reach(k2),none:1,b:k2,backCol:C.bad,
+      wearing:j=>trousers(j,41,'#3d6596','#274468')+`<path d="M${j.hip}L${j.knee}L${mix(j.knee,j.ank,.86)}" stroke="#e2a64b" stroke-width="3" stroke-dasharray="8 6" fill="none"/>`+
+        fade(k1,[-16,0,16].map(d=>line([j.knee[0]-19,j.knee[1]+d+5],[j.knee[0]+15,j.knee[1]+d-4],4,C.bad)).join('')),
+      over:({mid,knee})=>fade(k1*(1-k2),txt(knee[0]-48,knee[1]+34,'Stuck!',34,C.bad,1,'end'))+fade(k2,[0,1].map(i=>{const u=still?(i+1)/3:(now/1300+i/2)%1;return`<circle cx="${mid[0]-22}" cy="${mid[1]-4}" r="${20+u*36}" fill="none" stroke="${C.bad}" stroke-width="4" opacity="${1-u}"/>`}).join(''))})+cross(500,190,38,1));
+  }
+  if(S.w2>.02){ // tight fabric: the seam gives way at the knee
+    const d=sm((q-.4)/1.3)*(1-out),rip=sm((q-1.35)/.22),pop=rip*(1-sm((q-3.6)/.5));
+    o+=fade(S.w2,box+sideBody(now,{t:1-.88*d,m:reach(d),none:1,
+      wearing:j=>{const an=Math.atan2(j.knee[1]-j.hip[1],j.knee[0]-j.hip[0])*180/Math.PI,c=mix(j.hip,j.knee,.84);
+        return trousers(j,33,'#6a6078','#463f52')+fade(d*(1-rip),[.45,.62,.8].map(u=>{const m=mix(j.hip,j.knee,u);return line([m[0]-5,m[1]-15],[m[0]+5,m[1]+15],3.5,C.bad)}).join(''))+
+          fade(rip,`<g transform="translate(${c}) rotate(${an}) scale(${.3+.7*rip})"><path d="M-36 -2L-25 -15L-16 -8L-5 -18L6 -9L17 -17L29 -3L18 9L8 4L-3 13L-14 5L-25 10Z" fill="${C.ink}" stroke="${C.bad}" stroke-width="4" stroke-linejoin="round"/></g>`)},
+      over:({knee})=>fade(pop,[-95,-60,-25].map(g=>{const t=g*Math.PI/180;return line([knee[0]+32*Math.cos(t),knee[1]+32*Math.sin(t)],[knee[0]+54*Math.cos(t),knee[1]+54*Math.sin(t)],6,'#ffd2c9')}).join('')+txt(knee[0]+66,knee[1]-98,'Rrrip!',36,C.bad,1,'start'))})+cross(500,190,38,1));
+  }
+  const shoes=[-1,1].map(s=>{const f=[300+s*60,FT];return`<path d="M${f[0]-s*17} ${f[1]-14}H${f[0]+s*13}Q${f[0]+s*20} ${f[1]-2} ${f[0]+s*34} ${f[1]+2}V${f[1]+17}H${f[0]-s*17}Z" fill="#c8402c" stroke="#c8402c" stroke-width="5" stroke-linejoin="round"/>`+line([f[0]-s*17,f[1]+19],[f[0]+s*34,f[1]+19],6,'#fff')}).join('');
+  $('#wear').innerHTML=(S.w0>.02?fade(S.w0,toes(now)):'')+o+(S.w3>.02?fade(S.w3,floor+relaxed(now)+shoes+tick(455,400,38,1)):'');
 }
 /* ---------- scene: food and water ---------- */
 function food(now){
