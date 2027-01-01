@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBA Swami Delivery Seva</title>
+<style>
+:root{--bg:#1c080b;--bg2:#35100f;--ink:#fdeed6;--mute:#c9a58d;--gold:#ffc04d;--mari:#ff8a1f;--bad:#ff5a4a;--good:#7fdc8f;--far:#8d6550;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,serif;--sans:"Segoe UI","Noto Sans",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.scene{position:fixed;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;padding:5vh 6vw 10vh;opacity:0;visibility:hidden;transition:opacity .7s,visibility 0s .7s;background:radial-gradient(ellipse at 74% 62%,var(--bg2),var(--bg) 62%)}
+.scene.on{opacity:1;visibility:visible;transition:opacity .7s}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.04;text-wrap:balance}
+h1{font-size:clamp(2.6rem,min(7.4vw,14vh),9rem)}
+h2{font-size:clamp(2rem,min(4.6vw,9vh),5.6rem);margin-bottom:4.5vh}
+.art{overflow:visible;width:100%;height:100%;min-height:0;display:block}
+ol{list-style:none;padding:0;display:grid;gap:min(3vh,1.6rem)}
+li{opacity:.55;transition:opacity .5s,transform .5s;transform-origin:left}
+li b{display:block;font-size:clamp(1.2rem,min(2.3vw,4.4vh),2.9rem);line-height:1.2}
+li span{display:block;font-size:clamp(1rem,min(1.55vw,3vh),2rem);color:var(--mute);margin-top:.15em;line-height:1.35}
+li.now{opacity:1;transform:translateX(.6rem)}
+li.now b{color:var(--gold)}li.now.bad b{color:var(--bad)}li.now.good b{color:var(--good)}
+@media (max-height:480px){ol{gap:.45rem}h2{margin-bottom:.8rem;font-size:1.9rem}li b{font-size:1.1rem}li span{font-size:.9rem}}
+/* title */
+#s0{background:var(--bg)}
+#s0 .txt{position:relative;z-index:2}
+#s0 p{font-size:clamp(1.1rem,min(1.9vw,3.6vh),2.4rem);color:var(--mute);margin-top:3.5vh;max-width:24em;line-height:1.4}
+#s0 .w{display:inline-block;opacity:0;transform:translateY(.35em)}
+#s0 p{opacity:0}
+#s0.on .w{animation:up 1.3s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(1s + var(--i)*.22s)}
+#s0.on p{animation:up 1.3s 2.3s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+#glow{position:absolute;inset:0;background:radial-gradient(circle at 74% 56%,#ffb13c70 0,#c4481b55 16%,#6b1c1660 38%,transparent 66%);opacity:0}
+#s0.on #glow{animation:lit 2.6s .3s ease-out forwards}
+@keyframes lit{to{opacity:1}}
+#embers{position:absolute;inset:0;width:100%;height:100%}
+#s0 svg{position:relative;z-index:1}
+/* recap */
+.recap{grid-template-columns:1fr;background:radial-gradient(ellipse at 50% 110%,#7a2a17,var(--bg2) 38%,var(--bg) 75%)}
+.recap ol{grid-template-columns:1fr 1fr;gap:min(3.4vh,2rem) 4vw}
+.recap li,.recap li.now{opacity:0;transform:translateY(.5em);display:flex;gap:.7em;align-items:center;font-size:clamp(1rem,min(2vw,4vh),2.5rem)}
+.recap li b,.recap li.now b{font-size:1em;color:var(--ink)}
+.recap li::before{content:"✓";flex:none;width:1.7em;height:1.7em;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#12301a;font-weight:700}
+.recap.on li{animation:up .7s calc(.4s + var(--i)*.28s) forwards}
+svg text{font-family:var(--sans);font-weight:600}
+/* nav */
+nav{position:fixed;right:3vw;bottom:2.4vh;z-index:9;display:flex;align-items:center;gap:.5rem;color:var(--mute);font-variant-numeric:tabular-nums;transition:opacity .5s}
+nav button{font:inherit;font-size:1.25rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:#ffffff12;color:var(--ink);cursor:pointer}
+nav button:hover{background:#ffffff26}nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body.idle nav{opacity:.25}body.idle{cursor:none}
+@media (max-aspect-ratio:1/1){
+ .scene{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:1.5vh;padding:3vh 6vw 11vh;background:radial-gradient(ellipse at 50% 30%,var(--bg2),var(--bg) 65%)}
+ .scene .art{order:-1}.recap{grid-template-rows:1fr}.recap ol{grid-template-columns:1fr;gap:1.5vh}
+ h2{margin-bottom:2vh}ol{gap:1.3vh}
+ #glow{background:radial-gradient(circle at 50% 34%,#ffb13c70 0,#c4481b55 20%,#6b1c1660 44%,transparent 72%)}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="scene" id="s0" data-k="diya" aria-label="Title">
+ <div id="glow"></div><canvas id="embers" aria-hidden="true"></canvas>
+ <div class="txt"><h1><span class="w" style="--i:0">MBA</span> <span class="w" style="--i:1">Swami</span> <span class="w" style="--i:2">Delivery</span> <span class="w" style="--i:3">Seva</span></h1>
+ <p>Safety guidelines and proper posture for murti movement</p></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A lit diya">
+  <defs>
+   <linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a14"/><stop offset=".45" stop-color="#ffc04d"/><stop offset="1" stop-color="#fff3cf"/></linearGradient>
+   <linearGradient id="clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9692f"/><stop offset="1" stop-color="#6d2417"/></linearGradient>
+  </defs>
+  <path id="flame" fill="url(#fl)"/><path id="core" fill="#fffbe9" opacity=".85"/>
+  <path d="M300 452V424" stroke="#3a1510" stroke-width="7" stroke-linecap="round"/>
+  <path d="M150 440Q300 486 450 440Q440 548 300 552Q160 548 150 440Z" fill="url(#clay)"/>
+  <ellipse cx="300" cy="441" rx="150" ry="20" fill="#8a3018"/><ellipse cx="300" cy="443" rx="132" ry="14" fill="#f0a63c"/>
+  <path d="M300 444V420" stroke="#3a1510" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#ffc04d"><circle cx="210" cy="496" r="6"/><circle cx="255" cy="508" r="6"/><circle cx="300" cy="512" r="6"/><circle cx="345" cy="508" r="6"/><circle cx="390" cy="496" r="6"/></g>
+ </svg>
+</section>
+
+<section class="scene" data-k="opt" aria-label="Opt out">
+ <div class="txt"><h2>Any injury history? Opt out</h2><ol>
+  <li class="bad"><b>Past injuries</b><span>Including from sports or cycling</span></li>
+  <li class="bad"><b>Minor pain counts</b><span>Even if you only feel it during activities</span></li>
+  <li class="bad"><b>Knees</b></li>
+  <li class="bad"><b>Glutes</b></li>
+  <li class="bad"><b>Lower back</b></li>
+  <li class="bad"><b>Shoulder blades</b></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A body seen from behind, then a close-up of each area of concern: knees, glutes, lower back and shoulder blades"><g id="opt"></g></svg>
+</section>
+
+<section class="scene" data-k="wear" aria-label="What to wear">
+ <div class="txt"><h2>What to wear</h2><ol>
+  <li class="good"><b>✓ Shoes are compulsory</b><span>Permitted in Mahatma’s house initially</span></li>
+  <li class="bad"><b>✗ No jeans</b></li>
+  <li class="bad"><b>✗ No tight trousers</b></li>
+  <li class="good"><b>✓ Loose, comfortable clothes</b></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="Figure shown in shoes, jeans, tight trousers, then loose clothes"><g id="wear"></g></svg>
+</section>
+
+<section class="scene" data-k="food" aria-label="Food and water">
+ <div class="txt"><h2>Eat light, stay hydrated</h2><ol>
+  <li class="good"><b>✓ Keep lunch light</b></li>
+  <li class="bad"><b>✗ Avoid buttermilk</b><span>It can cause reflux</span></li>
+  <li class="good"><b>✓ Carry the essentials</b><span>GluconD, ORS and chikki</span></li>
+  <li class="good"><b>✓ Stay hydrated</b><span>Avoid a dry mouth</span></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A light lunch, buttermilk crossed out, a kit bag and a water bottle"><g id="food"></g></svg>
+</section>
+
+<section class="scene" data-k="front" aria-label="Stance">
+ <div class="txt"><h2>Feet at shoulder width</h2><ol>
+  <li class="bad"><b>✗ Too close</b><span>You can lose balance and topple</span></li>
+  <li class="bad"><b>✗ Too wide</b><span>Overloads the thighs</span></li>
+  <li class="good"><b>✓ Shoulder width</b><span>Balanced position</span></li>
+  <li class="good"><b>✓ Knees slightly bent</b><span>Never locked</span></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="Figure showing feet too close, too wide, then at shoulder width"><g id="front"></g></svg>
+</section>
+
+<section class="scene" data-k="hold" aria-label="Hold it close">
+ <div class="txt"><h2>Hold it close</h2><ol>
+  <li class="bad"><b>✗ Away from the body</b><span>More strain on the back</span></li>
+  <li class="good"><b>✓ Close to the abs</b><span>Keep the centre of mass near you</span></li></ol></div>
+ <svg class="art" viewBox="60 70 480 540" role="img" aria-label="Side view of a sevak bringing the murti close to the abs"><g id="hold"></g></svg>
+</section>
+
+<section class="scene" data-k="side" aria-label="The lift">
+ <div class="txt"><h2>Let the legs do the lifting</h2><ol>
+  <li><b>Start: quads</b><span>The front of the thighs engages first</span></li>
+  <li><b>Middle: glutes</b><span>The effort moves to the glutes</span></li>
+  <li><b>Finish: standing tall</b><span>Minimal lower back involvement</span></li></ol></div>
+ <svg class="art" viewBox="60 70 480 540" role="img" aria-label="Side view of a sevak lifting, with the working muscles lit"><g id="side"></g></svg>
+</section>
+
+<section class="scene" data-k="breath" aria-label="Core and breathing">
+ <div class="txt"><h2>Breathe. Stay firm.</h2><ol>
+  <li class="good"><b>✓ Breathe steadily</b></li>
+  <li class="bad"><b>✗ Loose core</b><span>The spine loses support</span></li>
+  <li class="good"><b>✓ Firm core</b><span>But not overly tight</span></li>
+  <li class="bad"><b>✗ Too tight</b><span>Extreme core tension risks a hernia</span></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A breathing circle, then a sevak lifting with an X-ray of a loose, firm and overly tight core"><g id="breath"></g></svg>
+</section>
+
+<section class="scene" data-k="team" aria-label="Teamwork">
+ <div class="txt"><h2>Work as a team</h2><ol>
+  <li class=""><b>Keep communicating</b></li>
+  <li class=""><b>2 backup sevaks</b><span>Required, standing by</span></li>
+  <li class=""><b>Rotate positions</b><span>Swap regularly</span></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="Seen from above, sevaks around the murti with two backups"><g id="team"></g></svg>
+</section>
+
+<section class="scene" data-k="never" aria-label="High-risk actions">
+ <div class="txt"><h2>Never do this</h2><ol>
+  <li class="bad"><b>✗ Lifting above the lower back</b><span>Keep to waist height</span></li>
+  <li class="bad"><b>✗ Single-handed lifting</b></li>
+  <li class="bad"><b>✗ One-sided lifting</b></li>
+  <li class="bad"><b>✗ Bicep curls</b></li>
+  <li class="bad"><b>✗ Shoulder shrugs</b></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="A figure with a box showing each high-risk action, crossed out"><g id="never"></g></svg>
+</section>
+
+<section class="scene" data-k="turn" aria-label="Turning">
+ <div class="txt"><h2>Turn, don’t twist</h2><ol>
+  <li class="bad"><b>✗ Twisting</b><span>Shoulders turn while the feet stay put</span></li>
+  <li class="good"><b>✓ Turn your entire body</b><span>Feet, hips and shoulders together</span></li>
+  <li class="good"><b>✓ Stay aligned</b><span>Maintain proper alignment</span></li></ol></div>
+ <svg class="art" viewBox="0 0 600 640" role="img" aria-label="Seen from above, a twisting body, then a whole body turning together"><g id="turn"></g></svg>
+</section>
+
+<section class="scene recap" data-k="recap" data-steps="1" aria-label="Final check">
+ <div class="txt"><h2>Final check</h2><ol>
+  <li style="--i:0"><b>No injury history, no pain</b></li>
+  <li style="--i:1"><b>Shoes on, loose clothes</b></li>
+  <li style="--i:2"><b>Light lunch, no buttermilk</b></li>
+  <li style="--i:3"><b>GluconD, ORS, chikki, water</b></li>
+  <li style="--i:4"><b>Feet at shoulder width, knees soft</b></li>
+  <li style="--i:5"><b>Murti close to the abs</b></li>
+  <li style="--i:6"><b>Lift with the legs, not the back</b></li>
+  <li style="--i:7"><b>Steady breath, firm core</b></li>
+  <li style="--i:8"><b>2 backup sevaks ready</b></li>
+  <li style="--i:9"><b>Turn the whole body, never twist</b></li></ol></div>
+</section>
+</main>
+<nav aria-label="Slides"><span id="count" aria-live="polite"></span><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button><button id="full" aria-label="Full screen" title="Full screen (F)">⛶</button></nav>
+
+<script>
+const $=s=>document.querySelector(s), still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const scenes=[...document.querySelectorAll('.scene')], steps=scenes.map(s=>Math.max(1,+s.dataset.steps||s.querySelectorAll('li').length)),key=scenes.map(s=>s.dataset.k);
+const C={ink:'#fdeed6',far:'#8d6550',gold:'#ffc04d',hot:'#ff8a1f',bad:'#ff5a4a',good:'#7fdc8f'};
+let cur=0,step=0,at0=0;
+const age=now=>still?1e3:Math.max(0,now-at0)/1000, sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+
+/* ---------- drawing helpers ---------- */
+const line=(a,b,w,c,o=1,x='')=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none" opacity="${o}" ${x}/>`;
+const limb=(a,b,c,w,col)=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c[0]} ${c[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+const dot=(p,r,c,o=1)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}" opacity="${o}"/>`;
+const glow=(a,b,w,c,o)=>o<.02?'':line(a,b,w*2.1,c,o*.22)+line(a,b,w*1.45,c,o*.3)+line(a,b,w,c,o);
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+function ik(a,b,l1,l2,dir){ // middle joint of a two-bone limb
+  let dx=b[0]-a[0],dy=b[1]-a[1],d=Math.min(Math.hypot(dx,dy)||1,l1+l2-.01);
+  const k=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-k*k)),L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+  return [a[0]+dx*k-dy*h*dir,a[1]+dy*k+dx*h*dir];
+}
+/* ---------- eased state ---------- */
+const S={d:11,wob:0,thigh:0,ok:0,knee:0,t:0,q:0,g:0,b:0,far:1,w0:0,w1:0,w2:0,w3:0,w4:0,w5:0,cz:1,cx:300,cy:320};let T={...S};
+function targets(){
+  for(let i=0;i<6;i++)T['w'+i]=+(i===step);
+  if(key[cur]==='hold')T.far=step?0:1;
+  if(key[cur]==='front')Object.assign(T,[{d:11,wob:1,thigh:0,ok:0,knee:0},{d:158,wob:0,thigh:1,ok:0,knee:0},{d:60,wob:0,thigh:0,ok:1,knee:0},{d:60,wob:0,thigh:0,ok:1,knee:1}][step]);
+  if(key[cur]==='side')Object.assign(T,[{t:.28,q:1,g:0,b:0},{t:.68,q:.15,g:1,b:0},{t:1,q:0,g:0,b:.6}][step]);
+}
+function reset(){ // starting pose whenever a scene opens
+  for(let i=0;i<6;i++)S['w'+i]=0;S.far=.35;S.cz=1;S.cx=300;S.cy=320;
+  if(key[cur]==='front')Object.assign(S,{d:60,wob:0,thigh:0,ok:0,knee:0});
+  if(key[cur]==='side')Object.assign(S,{t:0,q:0,g:0,b:0});
+}
+/* ---------- scene: stance, front view ---------- */
+function front(now){
+  const G=566,ank=G-14,dip=S.knee*(still?4:4+3.5*Math.sin(now/520)),reach=216.5;
+  const hx=24,hy=ank-Math.sqrt(reach*reach-(S.d-hx)**2)+dip,sway=still?S.wob*6:S.wob*(8*Math.sin(now/330)+2.5*Math.sin(now/137));
+  const hip=s=>[300+s*hx,hy],foot=s=>[300+s*S.d,ank],sh=s=>[300+s*60,hy-142];
+  let o='',u='';
+  const base=S.ok>.5?C.good:C.bad;
+  o+=`<ellipse cx="300" cy="${G+6}" rx="250" ry="15" fill="#000" opacity=".28"/>`;
+  for(const s of[-1,1])if(S.ok>.02)o+=line([300+s*60,hy-142],[300+s*60,G+8],3,C.good,S.ok*.75,'stroke-dasharray="3 11"');
+  for(const s of[-1,1]){
+    const h=hip(s),f=foot(s),k=ik(h,f,109,109,-s);
+    u+=limb(h,k,f,30,C.ink)+line(f,[f[0]+s*13,f[1]+5],22,C.ink);
+    u+=glow(mix(h,k,.15),mix(h,k,.9),22,C.bad,S.thigh*(still?1:.8+.2*Math.sin(now/260)));
+    if(S.knee>.02)u+=dot(k,25,C.good,S.knee*.3)+dot(k,11,C.good,S.knee);
+    const a=sh(s),spread=S.wob*(46+(still?0:14*Math.sin(now/200+s))),hand=[a[0]+s*(24+spread),a[1]+142-spread*.75],e=ik(a,hand,76,76,-s);
+    u+=limb(a,e,hand,22,C.ink);
+  }
+  u+=`<path d="M240 ${hy-142}Q300 ${hy-160} 360 ${hy-142}L330 ${hy+6}Q300 ${hy+16} 270 ${hy+6}Z" fill="${C.ink}" stroke="${C.ink}" stroke-width="20" stroke-linejoin="round"/>`;
+  u+=dot([300,hy-204],33,C.ink);
+  o+=`<g transform="rotate(${sway} 300 ${G})">${u}</g>`;
+  // centre of mass plumb line against the support base
+  const r=sway*Math.PI/180,cm=[300+(G-hy+20)*Math.sin(r),G-(G-hy+20)*Math.cos(r)];
+  o+=line(cm,[cm[0],G+8],3,C.hot,.9,'stroke-dasharray="2 9"')+dot(cm,10,C.hot);
+  o+=line([300-S.d-14,G+30],[300+S.d+14,G+30],9,base);
+  $('#front').innerHTML=o;
+}
+/* ---------- props ---------- */
+const txt=(x,y,t,size,c,o=1,anc='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" opacity="${o}" text-anchor="${anc}">${t}</text>`;
+const fade=(o,x)=>o<.02?'':`<g opacity="${o}">${x}</g>`;
+const cross=(x,y,r,o=1)=>fade(o,`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.bad}"/>`+line([x-r*.4,y-r*.4],[x+r*.4,y+r*.4],r*.24,'#fff')+line([x+r*.4,y-r*.4],[x-r*.4,y+r*.4],r*.24,'#fff'));
+const crate=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6" fill="#a8683a"/><path d="M${x-w/2} ${y}H${x+w/2}" stroke="#6d3c1f" stroke-width="6"/>`;
+// white marble murti: a plain, simplified form
+const murti=(x,y)=>`<circle cx="${x}" cy="${y-66}" r="122" fill="url(#halo)"/><g transform="translate(${x} ${y})">
+   <path d="M-38 0Q-46 -44 -42 -78Q-40 -94 -20 -99Q-25 -108 -23 -120Q-20 -142 0 -146Q20 -142 23 -120Q25 -108 20 -99Q40 -94 42 -78Q46 -44 38 0Q0 9 -38 0Z" fill="url(#marble)"/>
+   <path d="M5 -146Q20 -142 23 -120Q25 -108 20 -99Q40 -94 42 -78Q46 -44 38 0Q22 5 10 5Q30 -50 12 -98Q16 -124 5 -146Z" fill="#a9b2c2" opacity=".55"/>
+   <path d="M-20 -99Q0 -91 20 -99" stroke="#9aa4b6" stroke-width="3" stroke-linecap="round" fill="none"/>
+   <path d="M-40 -70Q-22 -62 -16 -44T8 -16M-16 -44Q-26 -30 -24 -14M-8 -134Q-2 -124 4 -122M22 -76Q12 -66 14 -52" stroke="#a7b0bf" stroke-width="1.8" fill="none" opacity=".8"/></g>`;
+document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="halo"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffc04d" stop-opacity="0"/></radialGradient><linearGradient id="marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe4ec"/></linearGradient></defs></svg>');
+/* ---------- scene: lift, side view ---------- */
+function sideBody(now,{t,q=0,g=0,b:lb=0,m:mm,lean=0,plinth=1,box=0,backCol=C.hot,glute=C.hot,over,none}){
+  const L=(a,b)=>a+(b-a)*t,R=Math.PI/180,G=566,ank=[250,G-14];
+  const a=L(32,5)*R,b=L(80,7)*R,c=(L(32,2)+lean+(still?0:.5*Math.sin(now/900)))*R;
+  const knee=[ank[0]+112*Math.sin(a),ank[1]-112*Math.cos(a)],hip=[knee[0]-112*Math.sin(b),knee[1]-112*Math.cos(b)];
+  const at=(k,off)=>[hip[0]+k*Math.sin(c)+off*Math.cos(c),hip[1]-k*Math.cos(c)+off*Math.sin(c)];
+  const sh=at(140,0),nk=at(160,2),hd=[nk[0]+34*Math.sin(c*.5)+4,nk[1]-34*Math.cos(c*.5)];
+  const m=mm||[L(382,327),L(506,352)],hand=[m[0]-20,m[1]-8],el=ik(sh,hand,97,97,1);
+  let o=`<ellipse cx="300" cy="${G+6}" rx="200" ry="14" fill="#000" opacity=".28"/>`;
+  if(plinth)o+=`<rect x="330" y="510" width="106" height="${G-506}" rx="6" fill="#6d2f1f"/><rect x="322" y="506" width="122" height="12" rx="5" fill="#9a4a2a"/>`;
+  // far limbs
+  const f2=[ank[0]+18,ank[1]-3],k2=[knee[0]+14,knee[1]-3],h2=[hip[0]+6,hip[1]];
+  o+=limb(h2,k2,f2,28,C.far)+line(f2,[f2[0]+32,f2[1]+6],19,C.far);
+  o+=none?'':box?crate(m[0]+14,m[1]-34,92,70):murti(m[0],m[1]);
+  // near body
+  o+=limb(hip,knee,ank,31,C.ink)+line(ank,[ank[0]+34,ank[1]+5],21,C.ink);
+  o+=line(hip,at(134,0),46,C.ink)+line(sh,nk,20,C.ink)+dot(hd,31,C.ink);
+  const p=still?1:.85+.15*Math.sin(now/300),n=[Math.cos(b),-Math.sin(b)],off=(q,k)=>[q[0]+n[0]*k,q[1]+n[1]*k];
+  o+=glow(off(mix(hip,knee,.25),7),off(mix(hip,knee,.85),7),17,C.hot,q*p);
+  o+=glow(at(8,-12),at(-9,-10),25,glute,g*p);
+  o+=glow(at(16,-17),at(40,-17),12,backCol,lb);
+  o+=`<path d="M${sh}L${el}L${hand}" stroke="#1c080b" stroke-width="31" opacity=".35" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`+limb(sh,el,hand,22,C.ink);
+  return o+(over?over({hip,knee,ank,mid:at(58,0),c}):'');
+}
+const side=now=>$('#side').innerHTML=sideBody(now,{t:S.t,q:S.q,g:S.g,b:S.b});
+/* ---------- front figure used by several scenes ---------- */
+const HY=338,FT=552;
+function person({hands,lift=0,col=C.ink,flip=1}={}){
+  let o='';hands=hands||[[222,338],[378,338]];
+  [-1,1].forEach((s,i)=>{
+    const h=[300+s*24,HY],f=[300+s*60,FT],k=ik(h,f,109,109,-s),a=[300+s*60,HY-142-lift],e=ik(a,hands[i],76,76,-s*flip);
+    o+=limb(h,k,f,30,col)+line(f,[f[0]+s*13,f[1]+5],22,col)+limb(a,e,hands[i],22,col);
+  });
+  return o+`<path d="M240 ${HY-142-lift}Q300 ${HY-160-lift*.6} 360 ${HY-142-lift}L330 ${HY+6}Q300 ${HY+16} 270 ${HY+6}Z" fill="${col}" stroke="${col}" stroke-width="20" stroke-linejoin="round"/>`+dot([300,HY-204],33,col);
+}
+const floor=`<ellipse cx="300" cy="572" rx="230" ry="14" fill="#000" opacity=".28"/>`;
+
+/* ---------- scene: opt out ---------- */
+const BONE='#d9b48a';
+// back view: hair, spine and shoulder blades make it clear which way the body faces
+function backBody(now,{raise=0,blade=0,lumbar=0,hips=0,knees=0}){
+  const th=(9+112*raise)*Math.PI/180,hands=[-1,1].map(s=>[300+s*(60+150*Math.sin(th)),196+150*Math.cos(th)]),pu=still?1:.75+.25*Math.sin(now/230);
+  let o=person({hands})+dot([267,137],7,C.ink)+dot([333,137],7,C.ink)+`<path d="M267 140A33 36 0 1 1 333 140Q326 165 300 166Q274 165 267 140Z" fill="#3b211a"/>`;
+  for(let i=0;i<12;i++){
+    const y=192+i*12.4,low=i>6,w=low?9:7,lit=low?lumbar*(still?1:.55+.45*Math.sin(now/210-i*.9)):0;
+    if(low&&lumbar>.02)o+=`<rect x="${300-w-7}" y="${y-6}" width="${w*2+14}" height="17" rx="8" fill="${C.bad}" opacity="${lumbar*.28}"/>`;
+    o+=`<rect x="${300-w}" y="${y-2}" width="${w*2}" height="9" rx="4" fill="${BONE}"/>`+(lit>.02?`<rect x="${300-w}" y="${y-2}" width="${w*2}" height="9" rx="4" fill="${C.bad}" opacity="${lit}"/>`:'');
+  }
+  for(const s of[-1,1]){
+    const p=`M${300+s*20} 213L${300+s*54} 205Q${300+s*52} 236 ${300+s*29} 268Q${300+s*19} 246 ${300+s*20} 213Z`,g=`transform="rotate(${-s*24*raise} ${300+s*44} 212)" stroke-linejoin="round"`;
+    if(blade>.02)o+=`<path d="${p}" ${g} fill="none" stroke="${C.bad}" stroke-width="13" opacity="${blade*.3*pu}"/>`;
+    o+=`<path d="${p}" ${g} fill="${BONE}" stroke="${BONE}" stroke-width="3"/><path d="${p}" ${g} fill="${C.bad}" stroke="${C.bad}" stroke-width="3" opacity="${blade}"/><path d="M${300+s*21} 223L${300+s*52} 212" ${g} stroke="#fff" stroke-width="2.5" opacity=".55"/>`;
+    if(knees>.02){const k=ik([300+s*24,HY],[300+s*60,FT],109,109,-s);o+=dot(k,22,C.bad,knees*.3)+dot(k,13,C.bad,knees)}
+  }
+  return o+fade(hips,`<rect x="258" y="334" width="84" height="26" rx="13" fill="${C.bad}"/>`);
+}
+function opt(now){
+  const a=age(now),area=step>1,zoomed=area&&a>.9; // show the whole body first, then move in
+  const cam=[,,[2.3,282,428],[2,232,358],[2.5,300,298],[2.05,300,226]][step];
+  Object.assign(T,zoomed?{cz:cam[0],cx:cam[1],cy:cam[2]}:{cz:1,cx:300,cy:320});
+  const z=S.cz,k=Math.min(1,Math.max(0,(z-1)/.9)),R=700-432*sm(k*1.4),mv=still?.5:.5-.5*Math.cos(now/750);
+  const mild=i=>S.w1*(still?.7:Math.max(0,Math.sin(now/330-i*1.1))*.85);
+  const back=Math.max(S.w0,S.w1,S.w4,S.w5),sd=Math.max(S.w2,S.w3);
+  let o='';
+  const y=130+((still?.5:(now/2600)%1))*430;
+  o+=fade(back,floor+backBody(now,{raise:S.w5*mv,blade:Math.max(S.w5,mild(0)),lumbar:Math.max(S.w4,mild(1)),hips:mild(2),knees:mild(3)})+fade(S.w0,line([150,y],[450,y],5,C.hot)+line([150,y],[450,y],26,C.hot,.16)));
+  const wave=(p,r,o)=>[0,1,2].map(i=>{const u=still?(i+1)/3.5:((now/1500+i/3)%1);return`<circle cx="${p[0]}" cy="${p[1]}" r="${r+u*34}" fill="none" stroke="${C.bad}" stroke-width="3.5" opacity="${o*(1-u)}"/>`}).join('');
+  o+=fade(sd,sideBody(now,{t:.4+.5*mv,m:[368,300],plinth:0,g:S.w3,glute:C.bad,none:1,over:({hip,knee})=>
+    fade(S.w2,dot(knee,24,C.bad,.3)+dot(knee,15,C.bad)+dot([knee[0]+3,knee[1]-2],6,'#ffd9cf')+wave(knee,20,1))+fade(S.w3,wave([hip[0]-8,hip[1]],24,.9))}));
+  $('#opt').innerHTML=`<defs><clipPath id="lens"><circle cx="300" cy="325" r="${R}"/></clipPath></defs><g clip-path="url(#lens)"><circle cx="300" cy="325" r="268" fill="#4a1a17" opacity="${k}"/><g transform="translate(${300-S.cx*z} ${325-S.cy*z-5*(1-k)}) scale(${z})">${o}</g></g>`+
+    `<circle cx="300" cy="325" r="268" fill="none" stroke="${C.gold}" stroke-width="6" opacity="${k}"/>`+
+    txt(300,628,'Back view',23,'#c9a58d',Math.max(S.w0,S.w1)*(1-k))+txt(300,34,'Area of concern',27,C.bad,Math.max(S.w2,S.w3,S.w4,S.w5));
+}
+/* ---------- scene: clothing ---------- */
+// relaxed fit: clothes follow the body while he stretches, sways and smiles
+function relaxed(now){
+  const a=age(now),c=still?0:Math.max(0,a-.9)%6.4,up=sm(c/1.5)*(1-sm((c-3.9)/1.5)),on=still?0:sm((a-.9)/.8);
+  const lean=up*6*Math.sin((c-1.1)*2.1),dx=on*5*Math.sin(now/900),hem=on*(4*Math.sin(now/900-.9)+lean*.7),puff=up*3;
+  const COT='#d9c7a6',KUR='#f28a2e',SL='#f79a45',hy=HY+1;
+  let o='';
+  for(const s of[-1,1]){
+    const h=[300+s*24+dx,hy],f=[300+s*60,FT],k=ik(h,f,109,109,-s);
+    o+=line(mix(k,f,.7),f,30,C.ink)+limb(h,k,mix(k,f,.84),39,COT)+line([f[0]-s*17,f[1]-22],[f[0]+s*17,f[1]-22],4,'#b9a37c');
+  }
+  let u='';
+  for(const s of[-1,1]){
+    const th=(7.2+158*up)*Math.PI/180,R=143+8*Math.sin(Math.PI*Math.min(1,up*1.15)),sh=[300+s*60,196-up*5],hand=[sh[0]+s*R*Math.sin(th),sh[1]+R*Math.cos(th)],e=ik(sh,hand,76,76,-s);
+    u+=limb(sh,e,hand,22,C.ink)+limb(sh,e,mix(e,hand,.6),31,SL);
+  }
+  u+=line([300,186],[300,160],22,C.ink)+dot([300,134],33,C.ink);
+  u+=`<path d="M282 130Q288 124 294 130M306 130Q312 124 318 130" stroke="#5a2a1c" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M285 143Q300 ${157+up*3} 315 143" stroke="#5a2a1c" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+  u+=`<path d="M241 ${196-up*5}Q270 181 285 181Q300 190 315 181Q330 181 359 ${196-up*5}L${346+puff} 290Q${350+puff} 345 ${353+hem} 398Q300 407 ${247+hem} 398Q${250-puff} 345 ${254-puff} 290Z" fill="${KUR}" stroke="${KUR}" stroke-width="12" stroke-linejoin="round"/>`;
+  u+=`<path d="M285 180Q300 192 315 180M300 190V250" stroke="#b55a10" stroke-width="4" stroke-linecap="round" fill="none"/>`+[208,225,242].map(y=>dot([300,y],3.5,'#ffe2b8')).join('');
+  u+=`<path d="M${264+hem*.5} 318Q${262+hem*.8} 350 ${264+hem} 384M${336+hem*.5} 318Q${338+hem*.8} 350 ${336+hem} 384" stroke="#cf6d17" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".8"/>`;
+  return o+`<g transform="translate(${dx} 0) rotate(${lean} 300 ${hy})">${u}</g>`;
+}
+const tick=(x,y,r,o)=>fade(o,dot([x,y],r,C.good)+`<path d="M${x-r*.42} ${y+r*.02}L${x-r*.1} ${y+r*.34}L${x+r*.44} ${y-r*.32}" stroke="#12301a" stroke-width="${r*.22}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+function wear(now){
+  let legs='';
+  const L=[-1,1].map(s=>{const h=[300+s*24,HY],f=[300+s*60,FT];return{s,h,f,k:ik(h,f,109,109,-s)}});
+  const pants=(w,c)=>L.map(({h,k,f})=>limb(h,k,[f[0],f[1]-14],w,c)).join('')+`<path d="M268 318H332L336 350H264Z" fill="${c}" stroke="${c}" stroke-width="12" stroke-linejoin="round"/>`;
+  legs+=fade(S.w1,pants(37,'#3d6596')+L.map(({h,k,f,s})=>`<path d="M${h[0]+s*12} ${h[1]}L${k[0]+s*12} ${k[1]}L${f[0]+s*12} ${f[1]-14}" stroke="#e2a64b" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>`).join('')+`<path d="M264 322H336" stroke="#274468" stroke-width="10"/>`);
+  legs+=fade(S.w2,pants(32,'#5b5263')+L.map(({k})=>[-26,-9,9,26].map(d=>line([k[0]-11,k[1]+d-3],[k[0]+11,k[1]+d+3],2.5,C.bad)).join('')).join(''));
+  const loose=fade(S.w3,relaxed(now));
+  const on=Math.max(S.w0,S.w1,S.w2,S.w3),pu=S.w0*(still?1:.6+.4*Math.sin(now/300));
+  const shoes=fade(on,L.map(({f,s})=>dot([f[0]+s*8,f[1]+4],40,C.good,pu*.3)+`<path d="M${f[0]-s*17} ${f[1]-14}H${f[0]+s*13}Q${f[0]+s*20} ${f[1]-2} ${f[0]+s*34} ${f[1]+2}V${f[1]+17}H${f[0]-s*17}Z" fill="#c8402c" stroke="#c8402c" stroke-width="5" stroke-linejoin="round"/>`+line([f[0]-s*17,f[1]+19],[f[0]+s*34,f[1]+19],6,'#fff')).join(''));
+  $('#wear').innerHTML=floor+(S.w3<.93?person():'')+legs+loose+shoes+cross(455,400,38,S.w1+S.w2)+tick(455,400,38,S.w3);
+}
+/* ---------- scene: food and water ---------- */
+function food(now){
+  const a=age(now),bob=still?0:6*Math.sin(now/800);let o='';
+  o+=fade(S.w0,`<g transform="translate(0 ${bob})"><circle cx="300" cy="320" r="190" fill="#b9a99a"/><circle cx="300" cy="320" r="168" fill="#e6dccf"/>
+   <circle cx="235" cy="265" r="50" fill="#a4927f"/><circle cx="235" cy="265" r="41" fill="#e8b23a"/><circle cx="360" cy="260" r="50" fill="#a4927f"/><circle cx="360" cy="260" r="41" fill="#6fa04a"/>
+   <path d="M215 370Q260 325 305 370Q300 410 260 412Q220 410 215 370Z" fill="#fffaf0"/><circle cx="375" cy="380" r="46" fill="#d79a55"/><circle cx="362" cy="370" r="6" fill="#a8692c"/><circle cx="388" cy="388" r="7" fill="#a8692c"/><circle cx="380" cy="360" r="4" fill="#a8692c"/></g>`);
+  o+=fade(S.w1,`<path d="M205 170H395L370 490H230Z" fill="#ffffff22" stroke="#ffffff88" stroke-width="7" stroke-linejoin="round"/><path d="M214 235Q300 ${222+bob} 386 235L367 482H233Z" fill="#f6f1e2"/><g fill="#6f9b4c"><circle cx="270" cy="256" r="5"/><circle cx="318" cy="250" r="6"/><circle cx="345" cy="262" r="4"/></g>`+
+    (sm((a-.5)/.4)>0?fade(sm((a-.5)/.4),line([170,500],[430,160],20,C.bad)):''));
+  const drop=i=>{const t=sm((a-.3-i*.7)/.7);return[-250*(1-t),t]},item=(i,x)=>{const[d,t]=drop(i);return`<g transform="translate(0 ${d})" opacity="${t}">${x}</g>`};
+  o+=fade(S.w2,`<path d="M225 300Q225 205 300 205T375 300" fill="none" stroke="#8a3c20" stroke-width="16"/>`+
+    item(0,`<rect x="145" y="215" width="96" height="150" rx="8" fill="#2f9e62"/>`+txt(193,272,'GluconD',21,'#fff'))+
+    item(1,`<rect x="254" y="195" width="92" height="160" rx="8" fill="#f4f4f4"/><rect x="254" y="225" width="92" height="44" fill="#e0662c"/>`+txt(300,257,'ORS',28,'#fff'))+
+    item(2,`<rect x="358" y="220" width="98" height="140" rx="8" fill="#c98635"/><g fill="#f0cf94"><circle cx="380" cy="278" r="9"/><circle cx="408" cy="290" r="9"/><circle cx="434" cy="276" r="9"/></g>`+txt(407,256,'Chikki',24,'#3a1c0a'))+
+    `<path d="M120 310H480L455 500Q452 520 430 520H170Q148 520 145 500Z" fill="#a84e24"/><path d="M120 310H480L476 342H124Z" fill="#c9642f"/>`);
+  const lv=480-290*sm(a/2.6),wv=still?0:7*Math.sin(now/260);
+  o+=fade(S.w3,`<defs><clipPath id="bt"><path d="M262 130H338V165Q392 185 392 240V480Q392 510 362 510H238Q208 510 208 480V240Q208 185 262 165Z"/></clipPath></defs><g clip-path="url(#bt)"><rect x="200" y="120" width="200" height="400" fill="#ffffff1c"/><path d="M200 ${lv+wv}Q250 ${lv-wv*1.6} 300 ${lv}T400 ${lv-wv}V520H200Z" fill="#4fb4e8"/></g><path d="M262 130H338V165Q392 185 392 240V480Q392 510 362 510H238Q208 510 208 480V240Q208 185 262 165Z" fill="none" stroke="#dff3ff" stroke-width="7"/><rect x="254" y="96" width="92" height="34" rx="8" fill="${C.hot}"/>`);
+  $('#food').innerHTML=o;
+}
+/* ---------- scene: hold it close ---------- */
+function hold(now){
+  const f=S.far,m=[314+f*72,352-f*16];
+  let o=sideBody(now,{t:1,m,lean:f*5,plinth:0,b:f,backCol:C.bad});
+  const col=f>.4?C.bad:C.good;
+  o+=line([250,598],[m[0],598],8,col)+dot([250,598],9,col)+dot([m[0],598],9,col)+line([m[0],m[1]+14],[m[0],584],3,col,.8,'stroke-dasharray="3 10"');
+  $('#hold').innerHTML=o;
+}
+/* ---------- scene: core and breathing ---------- */
+// X-ray of the torso from the side, facing right. l, f, x = how loose, firm or too tight the core is
+function xray(now,l,f,x){
+  const BN='#d9f3ff',e=still?.5:.5-.5*Math.cos(now/4000*Math.PI),jig=still?0:Math.sin(now/170),tr=still?0:x*1.6*Math.sin(now/28);
+  const bump=(y,c,w)=>Math.exp(-(((y-c)/w)**2));
+  const sx=y=>-50-9*bump(y,-110,70)+12*bump(y,60,60)-l*(44+4*jig)*bump(y,62,58);
+  const wall=84+l*(74+7*jig)-x*44+tr,W=u=>[(1-u)**2*64+2*u*(1-u)*wall+u*u*50,-48+u*213];
+  let o='';
+  // soft tissue
+  o+=`<path d="M-38 -260Q-104 -190 -98 -100Q${-88-l*34} 50 -104 150L-96 260H78L74 165Q${wall+30} 58 88 -48Q96 -150 34 -215L30 -260Z" fill="#1c5068" opacity=".75"/>`;
+  // lungs and diaphragm move with the breath
+  const g=.9+.13*e;
+  o+=`<path d="M10 -196Q-34 -190 -34 -110Q-34 -62 2 -58Q52 -58 54 -104Q50 -180 10 -196Z" fill="#7fd0f2" opacity="${.3+.25*e}" transform="translate(10 -190) scale(${g}) translate(-10 190)"/>`;
+  const dy=-46+14*e;
+  o+=`<path d="M${sx(-20)+10} ${dy+30}Q4 ${dy-34} 64 ${dy+4}" stroke="#ffb27a" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  // abdominal contents, squeezed when too tight
+  const q=1-x*.16+l*.14;
+  o+=`<g transform="translate(${8+l*26-x*6} 62) scale(${q} 1)" stroke="#67aecb" stroke-width="11" fill="none" stroke-linecap="round" opacity=".55"><path d="M-22 -52Q30 -66 32 -38T-16 -18T32 8T-16 34T26 58"/></g>`;
+  // ribs, breastbone, pelvis
+  for(let i=0;i<7;i++){const y=-192+i*23,X=sx(y),fx=46+i*4-(i>5?10:0);o+=`<path d="M${X+10} ${y}Q${X+50} ${y-16} ${fx} ${y+30}" stroke="${BN}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".62"/>`}
+  o+=`<path d="M45 -166L66 -48" stroke="${BN}" stroke-width="10" stroke-linecap="round" opacity=".8"/>`;
+  o+=`<path d="M-66 136Q-92 150 -74 186Q-52 214 -18 206Q24 214 44 186Q50 168 32 168Q6 184 -14 166Q-34 132 -66 136Z" fill="${BN}" opacity=".72"/><circle cx="-12" cy="206" r="21" fill="${BN}" opacity=".9"/>`;
+  // spine
+  for(let i=0;i<14;i++){
+    const y=-216+i*26,X=sx(y),an=-Math.atan2(sx(y+8)-sx(y-8),16)*180/Math.PI,low=bump(y,62,62);
+    o+=`<g transform="translate(${X} ${y}) rotate(${an})"><path d="M-12 0L-30 6" stroke="${BN}" stroke-width="6" stroke-linecap="round" opacity=".7"/><rect x="-14" y="-9" width="28" height="18" rx="5" fill="${BN}"/>`+(low>.3?`<rect x="-14" y="-9" width="28" height="18" rx="5" fill="${C.bad}" opacity="${l*low}"/><rect x="-14" y="-9" width="28" height="18" rx="5" fill="${C.good}" opacity="${f*.55*low}"/>`:'')+'</g>';
+  }
+  // the core: front wall and back muscles
+  const front=`M64 -48Q${wall} 58 50 165`,back=`M-86 -40Q${-82-l*40} 55 -88 138`;
+  for(const d of[front,back]){
+    o+=fade(l,`<path d="${d}" stroke="#e9a79b" stroke-width="8" stroke-dasharray="14 9" fill="none" stroke-linecap="round"/>`);
+    o+=fade(f,`<path d="${d}" stroke="${C.good}" stroke-width="34" fill="none" stroke-linecap="round" opacity=".22"/><path d="${d}" stroke="${C.good}" stroke-width="18" fill="none" stroke-linecap="round"/>`);
+    o+=fade(x,`<path d="${d}" stroke="${C.bad}" stroke-width="40" fill="none" stroke-linecap="round" opacity=".22"/><path d="${d}" stroke="${C.bad}" stroke-width="25" fill="none" stroke-linecap="round"/>`);
+  }
+  // loose: strain rings at the lower spine
+  const ring=(p,c,k)=>[0,1].map(i=>{const u=still?(i+1)/3:(now/1400+i/2)%1;return`<circle cx="${p[0]}" cy="${p[1]}" r="${24+u*36}" fill="none" stroke="${c}" stroke-width="4" opacity="${1-u}"/>`}).join('');
+  o+=fade(l,ring([sx(62),62]));
+  // too tight: pressure builds, then pushes through a weak spot in the wall
+  const P=still?1:sm(((now/1000)%3.2)/1.5)*(1-sm(((now/1000)%3.2-2.6)/.5)),h=W(.46),B=10+26*P;
+  const arr=(ang,r0)=>`<g transform="translate(4 62) rotate(${ang})" opacity="${.35+.65*P}"><path d="M${r0} 0H${r0+12+12*P}m-9 -8l9 8l-9 8" stroke="#ffd2c9" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  o+=fade(x,[-90,90].map(a=>arr(a,38)).join('')+arr(0,2)+`<path d="M${h[0]-9} ${h[1]-30}C${h[0]+B*1.25} ${h[1]-34} ${h[0]+B*1.25} ${h[1]+34} ${h[0]-9} ${h[1]+30}Z" fill="#ffb3a6" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>`+txt(h[0]+50,h[1]-44,'Hernia',25,'#fff',P,'start'));
+  return o;
+}
+function breath(now){
+  const cyc=still?.25:(now/8000)%1,e=.5-.5*Math.cos(cyc*2*Math.PI),r=112+72*e,l=S.w1,f=S.w2,x=S.w3,v=Math.max(l,f,x);
+  let o=fade(S.w0,dot([300,320],r+34,C.gold,.1)+dot([300,320],r+16,C.gold,.16)+dot([300,320],r,C.hot,.9)+txt(300,332,cyc<.5?'Breathe in':'Breathe out',36,'#2a0d08'));
+  if(v>.02){
+    // he lifts, holds, and lowers again
+    const c=still?2:Math.max(0,age(now)-.5)%5.6,t=sm(c/1.6)*(1-sm((c-4.1)/1.3)),sc=.62,at=p=>[p[0]*sc-105,p[1]*sc+190];
+    let mid,tilt;
+    const shake=still?0:x*1.2*Math.sin(now/30),body=sideBody(now,{t,box:1,lean:l*9,b:l,backCol:C.bad,over:p=>{mid=p.mid;tilt=p.c;return''}});
+    const M=at(mid),L=[402,300],R=186,col=x>.5||l>.5?C.bad:C.good,ang=Math.atan2(L[1]-M[1],L[0]-M[0]),nx=-Math.sin(ang),ny=Math.cos(ang);
+    o+=fade(v,`<g transform="translate(${-105+shake} 190) scale(${sc})">${body}</g>`+
+      `<path d="M${M[0]+nx*36} ${M[1]+ny*36}L${L[0]+nx*R} ${L[1]+ny*R}L${L[0]-nx*R} ${L[1]-ny*R}L${M[0]-nx*36} ${M[1]-ny*36}Z" fill="#7fd0f2" opacity=".13"/>`+
+      `<circle cx="${M[0]}" cy="${M[1]}" r="36" fill="#0b2a38" fill-opacity=".55" stroke="#7fd0f2" stroke-width="4"/>`+
+      `<defs><clipPath id="xr"><circle cx="${L[0]}" cy="${L[1]}" r="${R}"/></clipPath></defs><circle cx="${L[0]}" cy="${L[1]}" r="${R}" fill="#06161f"/>`+
+      `<g clip-path="url(#xr)"><g transform="translate(${L[0]+4} ${L[1]-8}) rotate(${tilt*180/Math.PI*.55}) scale(.9)">${xray(now,l,f,x)}</g></g>`+
+      `<circle cx="${L[0]}" cy="${L[1]}" r="${R}" fill="none" stroke="${col}" stroke-width="6"/>`+txt(L[0],90,'X-ray view',23,'#9fd6ec'))+
+      [[l,'Loose',C.bad],[f,'Firm',C.good],[x,'Too tight',C.bad]].map(([w,n,k])=>fade(w*w,txt(L[0],536,n,38,k))).join('');
+  }
+  $('#breath').innerHTML=o;
+}
+/* ---------- scene: team, seen from above ---------- */
+function team(now){
+  const a=age(now),slot=[[205,225],[395,225],[395,415],[205,415],[535,320],[65,320]],who=[0,1,2,3,4,5];
+  const sw=[[4,1],[5,3],[4,2],[5,0]],D=2.8,run=step===2&&!still;let n=run?Math.floor(a/D):0,ph=run?(a/D)%1:0;
+  for(let i=0;i<n%24;i++){const[b,l]=sw[i%4];[who[b],who[l]]=[who[l],who[b]]}
+  const pos=[];who.forEach((p,i)=>pos[p]={p:slot[i],r:i>3?1:0});
+  if(run){ // the replacement arrives beside the lifter before the lifter leaves
+    const[b,l]=sw[n%4],A=slot[b],B=slot[l],side=[B[0]+(B[0]>300?62:-62),B[1]+(B[1]>320?34:-34)],u=sm((ph-.1)/.35),v=sm((ph-.5)/.35);
+    pos[who[b]]={p:mix(mix(A,side,u),B,v),r:1-u};pos[who[l]]={p:mix(B,A,v),r:v};
+  }
+  let o=`<circle cx="300" cy="320" r="150" fill="url(#halo)"/>`;
+  pos.forEach(({p,r},i)=>{
+    const ang=Math.atan2(320-p[1],300-p[0])*180/Math.PI+90,c=r>.5?C.gold:C.ink;
+    const talk=S.w0*(still?.6:Math.max(0,Math.sin(now/420-i*1.05)));
+    if(r<.5)o+=`<g opacity="${talk}">`+[44,58,72].map((q,j)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${q}" fill="none" stroke="${C.gold}" stroke-width="3" opacity="${1-j*.3}"/>`).join('')+'</g>';
+    if(r>.5)o+=dot(p,58+(still?0:4*Math.sin(now/300)),C.gold,S.w1*.3);
+    const reach=Math.max(0,1-Math.hypot(p[0]-300,p[1]-320)/190)*3;
+    o+=`<g transform="translate(${p}) rotate(${ang})">`+(r<.5?fade(Math.min(1,reach),line([-27,0],[-14,-66],13,c)+line([27,0],[14,-66],13,c)):'')+`<ellipse rx="40" ry="19" fill="${c}"/><circle cy="-3" r="17" fill="${c}" stroke="#35100f" stroke-width="4"/></g>`;
+  });
+  o+=`<ellipse cx="300" cy="320" rx="62" ry="50" fill="url(#marble)"/><path d="M248 306Q276 318 282 340M334 284Q330 306 348 322" stroke="#a7b0bf" stroke-width="2" fill="none"/><circle cx="300" cy="316" r="27" fill="#fff" stroke="#b4bccb" stroke-width="3"/>`;
+  o+=fade(Math.max(.55,S.w1),txt(65,395,'Backup',23,C.gold)+txt(535,395,'Backup',23,C.gold));
+  $('#team').innerHTML=o;
+}
+/* ---------- scene: high-risk actions (a plain box, never the murti) ---------- */
+function never(now){
+  const a=age(now),c=still?1:.5-.5*Math.cos(Math.min(a,1e3)*2.4),w=i=>S['w'+i];let o='';
+  const y0=125-88*(still?1:sm(a/1.1));
+  o+=fade(w(0),floor+crate(300,y0-4,160,60)+person({flip:-1,hands:[[230,y0+18],[370,y0+18]]})+line([130,HY],[470,HY],4,C.bad,1,'stroke-dasharray="4 12"')+txt(478,HY+8,'Waist',24,C.bad,1,'start'));
+  o+=fade(w(1),floor+person({hands:[[222,338],[392,322-18*c]]})+crate(400,368-18*c,100,70)+line([392,322-18*c],[392,336-18*c],15,C.ink));
+  o+=fade(w(2),floor+`<g transform="rotate(${4+4*c} 300 560)">${person({hands:[[352,292],[420,300]]})}${crate(405,330,120,70)}${dot([352,300],12,C.ink)}${dot([425,300],12,C.ink)}</g>`);
+  o+=fade(w(3),sideBody(now,{t:1,m:[350-10*c,360-115*c],plinth:0,box:1}));
+  o+=fade(w(4),floor+person({lift:26*c,hands:[[238,338-26*c],[362,338-26*c]]})+crate(300,336-26*c,124,76)+dot([238,338-26*c],12,C.ink)+dot([362,338-26*c],12,C.ink)+[-1,1].map(s=>line([300+s*112,215],[300+s*112,165],7,C.bad)+`<path d="M${300+s*112-14} 180L${300+s*112} 162L${300+s*112+14} 180" stroke="${C.bad}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`).join(''));
+  const k=sm((a-.9)/.25),z=1+.6*(1-k);
+  o+=`<g transform="translate(490 470) scale(${z})">${cross(0,0,50,k)}</g>`;
+  $('#never').innerHTML=o;
+}
+/* ---------- scene: turning, seen from above ---------- */
+function turn(now){
+  const a=age(now),c=still?1:sm(((a%4)<2?a%4-.3:3.7-a%4)/1.2);
+  const sh=step===2?0:75*c,ft=step===0?0:sh,hp=step===0?sh*.25:sh,col=step===0?C.bad:C.good;
+  const X=300,Y=350,rot=(g,x)=>`<g transform="translate(${X} ${Y}) rotate(${g})">${x}</g>`;
+  const arrow=(c,L,w)=>line([0,-60],[0,-L],w,c,1,'stroke-dasharray="2 14"')+`<path d="M-15 ${-L+16}L0 ${-L}L15 ${-L+16}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let o=`<circle cx="${X}" cy="${Y}" r="205" fill="#00000030"/>`;
+  o+=rot(ft,[-1,1].map(s=>line([s*66,30],[s*74,-62],38,C.far)).join('')+arrow(C.far,275,7));
+  o+=rot(hp,`<ellipse rx="86" ry="42" fill="#c9a58d"/>`);
+  if(sh-ft>4){const e=(sh-90)*Math.PI/180;o+=`<path d="M${X} ${Y-232}A232 232 0 0 1 ${X+232*Math.cos(e)} ${Y+232*Math.sin(e)}" stroke="${C.bad}" stroke-width="12" fill="none" stroke-linecap="round"/>`}
+  o+=rot(sh,arrow(col,275,7)+`<circle cy="-140" r="120" fill="url(#halo)"/><path d="M-98 0Q-96 -70 -42 -122M98 0Q96 -70 42 -122" stroke="${C.ink}" stroke-width="26" fill="none" stroke-linecap="round"/><ellipse rx="116" ry="36" fill="${C.ink}"/><circle r="38" cy="-6" fill="${C.ink}" stroke="#35100f" stroke-width="5"/><ellipse cy="-134" rx="50" ry="36" fill="url(#marble)"/><circle cy="-134" r="21" fill="#fff" stroke="#b4bccb" stroke-width="3"/>`);
+  $('#turn').innerHTML=o;
+}
+/* ---------- scene: diya ---------- */
+const cv=$('#embers'),cx=cv.getContext('2d');let em=[];
+function diya(now){
+  const s=still?0:now/1000,sw=7*Math.sin(s*2.1)+4*Math.sin(s*5.3),h=still?200:200+9*Math.sin(s*3.7)+5*Math.sin(s*8.1);
+  const fl=(w,h,y)=>`M300 ${y}C${300-w*1.5} ${y-h*.16} ${300-w+sw*.3} ${y-h*.5} ${300+sw} ${y-h}C${300+w+sw*.3} ${y-h*.5} ${300+w*1.5} ${y-h*.16} 300 ${y}Z`;
+  $('#flame').setAttribute('d',fl(42,h,436));$('#core').setAttribute('d',fl(19,h*.5,428));
+  if(still)return;
+  const W=cv.width=innerWidth,H=cv.height=innerHeight,tall=W<=H,x0=W*(tall?.5:.74),y0=H*(tall?.3:.5);
+  if(em.length<26&&Math.random()<.12)em.push({x:x0+(Math.random()-.5)*W*.07,y:y0,v:.4+Math.random()*.8,p:Math.random()*6,l:1});
+  em=em.filter(e=>(e.l-=.0035)>0);
+  for(const e of em){e.y-=e.v*H/800;e.x+=Math.sin(s+e.p)*.4;cx.globalAlpha=e.l*.8;cx.fillStyle=C.gold;cx.beginPath();cx.arc(e.x,e.y,1+e.l*1.8,0,7);cx.fill()}
+}
+const draw={diya,opt,wear,food,front,hold,side,breath,team,never,turn};
+/* ---------- loop and navigation ---------- */
+let last=performance.now();
+function frame(now){
+  const k=still?1:1-Math.exp(-Math.min(50,now-last)/1000*(key[cur]==='side'?2.6:4.2));last=now;
+  for(const i in T)S[i]+=(T[i]-S[i])*k;
+  draw[key[cur]]?.(now);requestAnimationFrame(frame);
+}
+function show(c,s){
+  const fresh=c!==cur;cur=c;step=s;at0=performance.now();if(fresh)reset();targets();
+  scenes.forEach((e,i)=>{e.classList.toggle('on',i===c);e.inert=i!==c;e.querySelectorAll('li').forEach((l,j)=>l.classList.toggle('now',i===c&&j===s))});
+  $('#count').textContent=`${c+1} / ${scenes.length}`;
+  history.replaceState(null,'',`#${c+1}.${s+1}`);
+}
+const next=()=>step<steps[cur]-1?show(cur,step+1):cur<scenes.length-1&&show(cur+1,0);
+const prev=()=>step>0?show(cur,step-1):cur>0&&show(cur-1,steps[cur-1]-1);
+const full=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+$('#next').onclick=next;$('#prev').onclick=prev;$('#full').onclick=full;
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  const f={ArrowRight:next,ArrowDown:next,PageDown:next,' ':next,Enter:next,ArrowLeft:prev,ArrowUp:prev,PageUp:prev,Home:()=>show(0,0),f:full,F:full,r:()=>{reset();show(cur,0)}}[e.key];
+  if(f){e.preventDefault();f()}
+});
+let tx=null,ty;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(t.clientY-ty))dx<0?next():prev()});
+let it;const wake=()=>{document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>document.body.classList.add('idle'),3000)};
+addEventListener('pointermove',wake);addEventListener('pointerdown',wake);addEventListener('focusin',wake);wake();
+const m=location.hash.match(/^#(\d+)\.(\d+)$/),c0=m?Math.min(scenes.length,Math.max(1,+m[1]))-1:0;
+show(c0,m?Math.min(steps[c0],Math.max(1,+m[2]))-1:0);reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
